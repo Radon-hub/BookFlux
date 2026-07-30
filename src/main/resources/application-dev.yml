@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: ReactiveBookShop
+
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/book-shop-r2-db
+    username: postgres
+    password:
+
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://localhost:5432/book-shop-r2-db
+    user: postgres
+    password:
+
+logging:
+  level:
+    org.springframework.r2dbc: DEBUG
