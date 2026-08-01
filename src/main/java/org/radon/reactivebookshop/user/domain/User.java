@@ -1,9 +1,15 @@
 package org.radon.reactivebookshop.user.domain;
 
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
-public class User {
+public class User implements UserDetails {
 
     private final UUID id;
     private final String firstName;
@@ -26,6 +32,27 @@ public class User {
         this.updatedAt = builder.updatedAt;
         this.role = builder.role;
     }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(role);
+    }
+
+    @Override
+    public @Nullable String getPassword() {
+        return email;
+    }
+
+    @Override
+    public String getUsername() {
+        return passwordHash;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return enabled;
+    }
+
     public static class Builder{
         private UUID id;
         private String firstName;
