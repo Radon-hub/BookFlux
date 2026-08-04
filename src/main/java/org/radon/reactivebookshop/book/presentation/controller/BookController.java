@@ -1,24 +1,16 @@
 package org.radon.reactivebookshop.book.presentation.controller;
 
-import lombok.val;
 import org.radon.reactivebookshop.book.application.port.in.GetBooks;
 import org.radon.reactivebookshop.book.application.port.in.InsertBookUseCase;
-import org.radon.reactivebookshop.book.application.service.BookService;
 import org.radon.reactivebookshop.book.domain.Book;
 import org.radon.reactivebookshop.book.presentation.dto.BookResponse;
 import org.radon.reactivebookshop.book.presentation.dto.InsertBookRequest;
 import org.radon.reactivebookshop.common.dto.Response;
-import org.reactivestreams.Publisher;
-import org.reactivestreams.Subscriber;
-import org.reactivestreams.Subscription;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("book")

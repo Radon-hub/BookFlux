@@ -1,7 +1,18 @@
 DROP TABLE IF EXISTS public.users;
+
+DROP TYPE role;
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+
+CREATE TYPE role as ENUM(
+    'USER',
+    'ADMIN'
+    );
+
 CREATE TABLE users
 (
-    id VARCHAR(150) PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     first_name VARCHAR(100),
 
@@ -9,7 +20,7 @@ CREATE TABLE users
 
     email VARCHAR(255) UNIQUE NOT NULL,
 
-    role role NOT NULL,
+    role VARCHAR(20) NOT NULL,
 
     password_hash TEXT NOT NULL,
 
@@ -20,8 +31,3 @@ CREATE TABLE users
     updated_at TIMESTAMP NOT NULL
 );
 
-
-CREATE TYPE role as ENUM(
-    'USER',
-    'ADMIN'
-);

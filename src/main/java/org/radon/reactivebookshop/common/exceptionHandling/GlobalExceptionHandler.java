@@ -1,7 +1,5 @@
 package org.radon.reactivebookshop.common.exceptionHandling;
 
-import jakarta.annotation.Nullable;
-import org.radon.reactivebookshop.common.dto.ErrorResponse;
 import org.radon.reactivebookshop.common.dto.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.reactive.ServerHttpRequest;

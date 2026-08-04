@@ -38,13 +38,12 @@ public class UserEntity {
 
     public UserEntity() {}
 
-    public UserEntity(String firstName, String lastName, String email, Role role, String passwordHash, Boolean enabled) {
-        this.id = UUID.randomUUID();
+    public UserEntity(String firstName, String lastName, String email, Role role, String passwordHash) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.role = role;
         this.passwordHash = passwordHash;
-        this.enabled = enabled;
+        this.enabled = true;
     }
 }

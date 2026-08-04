@@ -40,12 +40,12 @@ public class User implements UserDetails {
 
     @Override
     public @Nullable String getPassword() {
-        return email;
+        return passwordHash;
     }
 
     @Override
     public String getUsername() {
-        return passwordHash;
+        return email;
     }
 
     @Override
