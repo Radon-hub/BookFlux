@@ -1,33 +1,37 @@
 package org.radon.reactivebookshop.user.domain.login.steps;
 
-import org.radon.reactivebookshop.common.exceptionHandling.exceptions.WrongEmailException;
-import org.radon.reactivebookshop.common.exceptionHandling.exceptions.WrongPasswordException;
+import org.radon.reactivebookshop.common.exceptionHandling.exceptions.*;
 import org.radon.reactivebookshop.common.orchestrator.Step;
 import org.radon.reactivebookshop.user.domain.login.LoginContext;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
+
 @Component
-public class ValidateRequestStep implements Step<LoginContext> {
+@Order(1)
+public class LoginValidateRequestStep implements Step<LoginContext> {
 
     @Override
     public Mono<LoginContext> execute(LoginContext context) {
 
+
         return context.getRequest()
-                .handle((request, sink) -> {
+
+                .flatMap(request -> {
 
                     if (!request.email().contains("@")) {
-                        sink.error(new WrongEmailException());
-                        return;
+                        return Mono.error(new WrongEmailException());
                     }
 
                     if (request.password().length() < 6) {
-                        sink.error(new WrongPasswordException());
-                        return;
+                        return Mono.error(new PasswordsLengthException());
                     }
 
-                    sink.next(context);
+                    return Mono.just(context);
                 });
+
     }
 
 }

@@ -18,7 +18,7 @@ public abstract class AbstractOrchestrator<T extends Context> implements Orchest
         Mono<T> mono = Mono.just(context);
 
         for (Step<T> step : steps) {
-            mono = step.execute(context);
+            mono = mono.flatMap(step::execute);
         }
 
         return mono;

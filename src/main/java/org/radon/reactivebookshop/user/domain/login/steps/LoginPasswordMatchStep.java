@@ -1,33 +1,41 @@
 package org.radon.reactivebookshop.user.domain.login.steps;
 
+import org.radon.reactivebookshop.common.exceptionHandling.exceptions.WrongPasswordException;
 import org.radon.reactivebookshop.common.orchestrator.Step;
 import org.radon.reactivebookshop.user.domain.login.LoginContext;
 import org.radon.reactivebookshop.user.presentation.dto.LoginRequest;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 @Component
-public class PasswordMatchStep implements Step<LoginContext> {
+@Order(3)
+public class LoginPasswordMatchStep implements Step<LoginContext> {
 
     private final PasswordEncoder passwordEncoder;
 
-    public PasswordMatchStep(PasswordEncoder passwordEncoder) {
+    public LoginPasswordMatchStep(PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public Mono<LoginContext> execute(LoginContext context) {
         return Mono.zip(context.getRequest(),context.getUserDetails())
-                .map(tuple2 -> {
+                .flatMap(tuple2 -> {
 
                         LoginRequest req = tuple2.getT1();
                         UserDetails user = tuple2.getT2();
 
-                        context.setPasswordsMatch(passwordEncoder.matches(req.password(), user.getPassword()));
+                        boolean matched = passwordEncoder.matches(req.password(), user.getPassword());
 
-                        return context;
+                        if(!matched){
+                            return Mono.error(new WrongPasswordException());
+                        }
+
+
+                        return Mono.just(context);
                     }
                 );
     }

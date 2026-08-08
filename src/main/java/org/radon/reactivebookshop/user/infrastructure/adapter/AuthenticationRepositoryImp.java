@@ -38,16 +38,9 @@ public class AuthenticationRepositoryImp implements AuthenticationRepository {
     @Override
     public Mono<UserDetails> singUp(SignUpRequest request) {
 
-        if(!request.email().contains("@")){
-            throw new WrongEmailException();
-        }
-
-
         Mono<Boolean> existedUser = crudRepository.findByEmail(request.email()).flatMap( existed ->
                 Mono.error(new UserAlreadyExistException())
         ).thenReturn(true);
-
-
 
         return existedUser.flatMap(userEntity -> crudRepository.save(new UserEntity(
                 request.firstName(),

@@ -14,9 +14,6 @@ public class LoginContext implements Context {
 
     private Mono<LoginResponse> loginResponse;
 
-    private Boolean isPasswordsMatch;
-
-
     public LoginContext(Mono<LoginRequest> request) {
         this.request = request;
     }
@@ -41,11 +38,5 @@ public class LoginContext implements Context {
         this.loginResponse = loginResponse;
     }
 
-    public Boolean getPasswordsMatch() {
-        return isPasswordsMatch;
-    }
 
-    public void setPasswordsMatch(Boolean passwordsMatch) {
-        isPasswordsMatch = passwordsMatch;
-    }
 }
