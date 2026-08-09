@@ -1,4 +1,4 @@
-package org.radon.reactivebookshop.user.domain.login;
+package org.radon.reactivebookshop.book.domain.save;
 
 import org.radon.reactivebookshop.common.orchestrator.AbstractOrchestrator;
 import org.radon.reactivebookshop.common.orchestrator.Step;
@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class LoginOrchestrator extends AbstractOrchestrator<LoginContext> {
-    protected LoginOrchestrator(List<Step<LoginContext>> steps) {
+public class SaveBookOrchestration extends AbstractOrchestrator<SaveBookContext> {
+    protected SaveBookOrchestration(List<Step<SaveBookContext>> steps) {
         super(steps);
     }
 }

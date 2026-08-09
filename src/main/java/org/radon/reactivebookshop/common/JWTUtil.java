@@ -9,9 +9,12 @@ import org.radon.reactivebookshop.user.domain.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 @Component
@@ -23,6 +26,8 @@ public class JWTUtil {
     private Long accessTokenValiditySeconds;
     @Value("${app.security.jwt.REFRESH_TOKEN_VALIDITY_SECONDS:36000}")
     private Long refreshTokenValiditySeconds;
+
+    ObjectMapper mapper = new ObjectMapper();
 
     private String tokenGenerator(UserDetails user, Long expiration, TokenType tokenType) {
         return Jwts.builder()
@@ -85,14 +90,16 @@ public class JWTUtil {
                 .parseSignedClaims(token)
                 .getPayload();
 
-        val authoritiesClaim = body.get("authorities").toString();
+        Object authoritiesClaim = body.get("authorities");
 
-        val authoritiesString = authoritiesClaim.split(",");
-
+        List<Role> roles = mapper.convertValue(
+                authoritiesClaim,
+                new TypeReference<>() {}
+        );
 
         return new User.Builder()
                 .setEmail(body.getSubject())
-                .setRole(Role.valueOf(authoritiesString[0]))
+                .setRole(roles.getFirst())
                 .build();
     }
 

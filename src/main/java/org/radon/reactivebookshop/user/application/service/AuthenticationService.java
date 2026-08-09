@@ -3,9 +3,9 @@ package org.radon.reactivebookshop.user.application.service;
 import org.radon.reactivebookshop.user.application.port.in.LoginUseCase;
 import org.radon.reactivebookshop.user.application.port.in.SignUpUseCase;
 import org.radon.reactivebookshop.user.domain.login.LoginContext;
-import org.radon.reactivebookshop.user.domain.login.LoginOrchestrator;
+import org.radon.reactivebookshop.user.domain.login.LoginOrchestration;
 import org.radon.reactivebookshop.user.domain.signup.SignUpContext;
-import org.radon.reactivebookshop.user.domain.signup.SignUpOrchestrator;
+import org.radon.reactivebookshop.user.domain.signup.SignUpOrchestration;
 import org.radon.reactivebookshop.user.presentation.dto.LoginRequest;
 import org.radon.reactivebookshop.user.presentation.dto.LoginResponse;
 import org.radon.reactivebookshop.user.presentation.dto.SignUpRequest;
@@ -15,18 +15,18 @@ import reactor.core.publisher.Mono;
 @Service
 public class AuthenticationService implements LoginUseCase, SignUpUseCase {
 
-    private final LoginOrchestrator loginOrchestrator;
-    private final SignUpOrchestrator signUpOrchestrator;
+    private final LoginOrchestration loginOrchestration;
+    private final SignUpOrchestration signUpOrchestration;
 
-    public AuthenticationService(LoginOrchestrator loginOrchestrator, SignUpOrchestrator signUpOrchestrator) {
-        this.loginOrchestrator = loginOrchestrator;
-        this.signUpOrchestrator = signUpOrchestrator;
+    public AuthenticationService(LoginOrchestration loginOrchestration, SignUpOrchestration signUpOrchestration) {
+        this.loginOrchestration = loginOrchestration;
+        this.signUpOrchestration = signUpOrchestration;
     }
 
     @Override
     public Mono<LoginResponse> login(LoginRequest loginRequest) {
 
-        return loginOrchestrator.execute(
+        return loginOrchestration.execute(
                 new LoginContext(
                         Mono.just(loginRequest)
                 )
@@ -36,7 +36,7 @@ public class AuthenticationService implements LoginUseCase, SignUpUseCase {
 
     @Override
     public Mono<LoginResponse> singUp(SignUpRequest signUpRequest) {
-        return signUpOrchestrator.execute(
+        return signUpOrchestration.execute(
                 new SignUpContext(
                         Mono.just(signUpRequest)
                 )

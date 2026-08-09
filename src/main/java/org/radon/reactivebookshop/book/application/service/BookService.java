@@ -32,17 +32,4 @@ public class BookService implements InsertBookUseCase, GetBooks {
         return bookRepository.getBooks();
     }
 
-    public Mono<String> getBooksContext() {
-        return Mono.just("Book1").flatMap(book -> {
-            return Mono.deferContextual(contextView -> {
-
-                String trans = contextView.get("Transaction");
-
-                System.out.println("Transaction: " + trans);
-
-                return Mono.just(book+ " : " + trans);
-
-            });
-        });
-    }
 }
