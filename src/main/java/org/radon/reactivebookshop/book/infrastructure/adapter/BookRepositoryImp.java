@@ -12,8 +12,10 @@ import org.radon.reactivebookshop.common.dto.Mappers;
 import org.radon.reactivebookshop.common.exceptionHandling.exceptions.AuthorNotFoundException;
 import org.radon.reactivebookshop.common.exceptionHandling.exceptions.BookISBNExists;
 import org.radon.reactivebookshop.common.exceptionHandling.exceptions.CategoryNotFoundException;
+import org.radon.reactivebookshop.common.exceptionHandling.exceptions.NoBookFoundException;
 import org.radon.reactivebookshop.inventory.infrastructure.entity.InventoryEntity;
 import org.radon.reactivebookshop.inventory.infrastructure.repository.InventoryCrudRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.reactive.TransactionalOperator;
 import reactor.core.publisher.Flux;
@@ -86,9 +88,13 @@ public class BookRepositoryImp implements BookRepository {
     }
 
     @Override
-    public Flux<Book> getBooks() {
+    public Flux<Book> getBooks(Pageable pageable) {
 
-        return bookCrudRepository.findAll().flatMapSequential(bookEntity -> {
+        return bookCrudRepository.findAll(pageable.getPageSize(),pageable.getPageNumber()).flatMapSequential(bookEntity -> {
+
+            Mono<Long> bookCount = bookCrudRepository.count().switchIfEmpty(
+                    Mono.error(new NoBookFoundException())
+            );
 
             Mono<AuthorEntity> authorMono = authorCrudRepository.findById(bookEntity.getAuthorId()).switchIfEmpty(
                     Mono.error(new AuthorNotFoundException())
@@ -98,11 +104,11 @@ public class BookRepositoryImp implements BookRepository {
                     Mono.error(new CategoryNotFoundException())
             );
 
-            return Mono.zip(authorMono, categoryMono)
+            return Mono.zip(authorMono, categoryMono,bookCount)
                     .map(tuple -> {
                         AuthorEntity authorEntity = tuple.getT1();
                         CategoryEntity categoryEntity = tuple.getT2();
-
+                        Long totalCount = tuple.getT3();
                         return new Book.Builder()
                                 .setId(bookEntity.getId())
                                 .setTitle(bookEntity.getTitle())
@@ -113,6 +119,8 @@ public class BookRepositoryImp implements BookRepository {
                                 .setCreatedAt(bookEntity.getCreatedAt())
                                 .setAuthor(Mappers.toAuthor(authorEntity))
                                 .setCategory(Mappers.toCategory(categoryEntity))
+                                .setTotalCount(totalCount)
+                                .setTotalPage((int) Math.ceil((double) totalCount / pageable.getPageSize()))
                                 .build();
                     });
         });

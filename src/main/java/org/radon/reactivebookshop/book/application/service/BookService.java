@@ -7,6 +7,7 @@ import org.radon.reactivebookshop.book.domain.Book;
 import org.radon.reactivebookshop.book.presentation.dto.BookResponse;
 import org.radon.reactivebookshop.book.presentation.dto.InsertBookRequest;
 import org.radon.reactivebookshop.common.dto.Mappers;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -28,8 +29,8 @@ public class BookService implements InsertBookUseCase, GetBooks {
     }
 
     @Override
-    public Flux<Book> getBooks() {
-        return bookRepository.getBooks();
+    public Flux<Book> getBooks(Pageable pageable) {
+        return bookRepository.getBooks(pageable);
     }
 
 }
