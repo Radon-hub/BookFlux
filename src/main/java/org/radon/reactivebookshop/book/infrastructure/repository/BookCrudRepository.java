@@ -16,7 +16,9 @@ public interface BookCrudRepository extends ReactiveCrudRepository<BookEntity,Lo
     Flux<BookEntity> findByCategoryId(Long categoryId);
     Flux<BookEntity> findByPriceBetween(BigDecimal priceAfter, BigDecimal priceBefore);
 
-    @Query("SELECT * FROM books")
-    Flux<BookEntity> findAll();
+    @Query("SELECT * FROM books LIMIT :limit OFFSET :offset")
+    Flux<BookEntity> findAll(int limit,int offset);
 
+    @Query("SELECT COUNT(*) from books")
+    Mono<Long> count();
 }

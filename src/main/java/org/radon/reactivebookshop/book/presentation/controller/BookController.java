@@ -5,7 +5,11 @@ import org.radon.reactivebookshop.book.application.port.in.InsertBookUseCase;
 import org.radon.reactivebookshop.book.domain.Book;
 import org.radon.reactivebookshop.book.presentation.dto.BookResponse;
 import org.radon.reactivebookshop.book.presentation.dto.InsertBookRequest;
+import org.radon.reactivebookshop.common.dto.PageResponse;
 import org.radon.reactivebookshop.common.dto.Response;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -35,11 +39,20 @@ public class BookController {
     }
 
     @GetMapping
-    public Mono<ResponseEntity<Response<List<Book>>>> getBooks(){
-        return getBooks.getBooks()
+    public Mono<ResponseEntity<PageResponse<Book>>> getBooks(
+            @RequestParam(value = "page",defaultValue = "0") int page,
+            @RequestParam(value = "size",defaultValue = "0") int size
+    ){
+        return getBooks.getBooks(PageRequest.of(page,size))
                         .collectList()
                         .map(books ->
-                                ResponseEntity.ok(new Response<>(books, null))
+                                ResponseEntity.ok(new PageResponse<>(
+                                        books,
+                                        page,
+                                        size,
+                                        books.getFirst().getTotalCount(),
+                                        books.getFirst().getTotalPage()
+                                ))
                         );
     }
 

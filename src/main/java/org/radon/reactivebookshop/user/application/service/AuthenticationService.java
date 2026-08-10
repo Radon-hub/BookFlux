@@ -17,6 +17,8 @@ import reactor.core.publisher.Mono;
 public class AuthenticationService implements LoginUseCase, SignUpUseCase {
 
     private final JWTUtil jwtUtil;
+    private final AuthenticationRepository authenticationRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthenticationService(AuthenticationRepository authenticationRepository, PasswordEncoder passwordEncoder, JWTUtil jwtUtil) {
         this.authenticationRepository = authenticationRepository;
@@ -50,11 +52,9 @@ public class AuthenticationService implements LoginUseCase, SignUpUseCase {
 
     @Override
     public Mono<LoginResponse> singUp(SignUpRequest signUpRequest) {
-        return authenticationRepository.singUp(signUpRequest).map(userDetails -> {
-            return new LoginResponse(
-                    jwtUtil.generateAccessToken(userDetails),
-                    jwtUtil.generateRefreshToken(userDetails)
-            );
-        });
+        return authenticationRepository.singUp(signUpRequest).map(userDetails -> new LoginResponse(
+                jwtUtil.generateAccessToken(userDetails),
+                jwtUtil.generateRefreshToken(userDetails)
+        ));
     }
 }

@@ -2,11 +2,12 @@ package org.radon.reactivebookshop.book.domain;
 
 import org.radon.reactivebookshop.author.domain.Author;
 import org.radon.reactivebookshop.category.domain.Category;
+import org.radon.reactivebookshop.common.dto.PageModel;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
-public class Book {
+public class Book extends PageModel {
 
     private final Long id;
     private final String title;
@@ -28,6 +29,8 @@ public class Book {
         this.category = builder.category;
         this.createdAt = builder.createdAt;
         this.updatedAt = builder.updatedAt;
+        this.setTotalCount(builder.totalCount);
+        this.setTotalPage(builder.totalPage);
     }
     public static class Builder {
         private Long id;
@@ -39,8 +42,18 @@ public class Book {
         private Category category;
         private Instant createdAt;
         private Instant updatedAt;
+        private Long totalCount;
+        private int totalPage;
         public Builder setId(Long id) {
             this.id = id;
+            return this;
+        }
+        public Builder setTotalCount(Long count) {
+            this.totalCount = count;
+            return this;
+        }
+        public Builder setTotalPage(int page) {
+            this.totalPage = page;
             return this;
         }
         public Builder setTitle(String title) {
