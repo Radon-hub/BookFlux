@@ -1,9 +1,10 @@
 package org.radon.reactivebookshop.book.application.port.in;
 
-import org.radon.reactivebookshop.book.domain.Book;
+import org.radon.reactivebookshop.book.presentation.dto.BookResponse;
+import org.radon.reactivebookshop.common.dto.PageResponse;
 import org.springframework.data.domain.Pageable;
-import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 public interface GetBooks {
-    Flux<Book> getBooks(Pageable pageable);
+    Mono<PageResponse<BookResponse>> getBooks(Pageable pageable);
 }

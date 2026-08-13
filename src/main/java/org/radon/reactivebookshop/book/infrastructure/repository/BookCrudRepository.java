@@ -1,6 +1,7 @@
 package org.radon.reactivebookshop.book.infrastructure.repository;
 
 import org.radon.reactivebookshop.book.infrastructure.entity.BookEntity;
+import org.radon.reactivebookshop.book.presentation.dto.BookResponse;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
@@ -21,4 +22,12 @@ public interface BookCrudRepository extends ReactiveCrudRepository<BookEntity,Lo
 
     @Query("SELECT COUNT(*) from books")
     Mono<Long> count();
+
+    @Query("SELECT b.id, b.title, b.isbn, b.price, a.name AS author, c.name AS category " +
+            "FROM books b " +
+            "JOIN authors a ON b.author_id = a.id " +
+            "JOIN categories c ON b.category_id = c.id " +
+            "ORDER BY b.title " +
+            "LIMIT :size OFFSET :offset")
+    Flux<BookResponse> findBooksByPage(int size, int offset);
 }

@@ -39,21 +39,11 @@ public class BookController {
     }
 
     @GetMapping
-    public Mono<ResponseEntity<PageResponse<Book>>> getBooks(
+    public Mono<ResponseEntity<PageResponse<BookResponse>>> getBooks(
             @RequestParam(value = "page",defaultValue = "0") int page,
             @RequestParam(value = "size",defaultValue = "0") int size
     ){
-        return getBooks.getBooks(PageRequest.of(page,size))
-                        .collectList()
-                        .map(books ->
-                                ResponseEntity.ok(new PageResponse<>(
-                                        books,
-                                        page,
-                                        size,
-                                        books.getFirst().getTotalCount(),
-                                        books.getFirst().getTotalPage()
-                                ))
-                        );
+        return getBooks.getBooks(PageRequest.of(page,size)).map(ResponseEntity::ok);
     }
 
 }
